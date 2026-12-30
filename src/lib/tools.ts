@@ -63,10 +63,10 @@ export const TOOLS: readonly Tool[] = [
     description: "Pick a sheet, choose the paper and a table style, and get numbered pages with a title.",
     group: "Create",
     accepts: ["sheet"],
-    steps: ["Pick a sheet from the workbook", "Choose A4, Legal or A3, landscape or portrait", "Choose a table style and a title", "Pages are numbered for you"],
+    steps: ["Pick a sheet from the workbook", "Choose A4, F4, Legal or A3, landscape or portrait", "Choose a table style and a title", "Pages are numbered for you"],
     keywords: ["excel", "xlsx", "xls", "csv", "table", "tabel", "konversi"],
     phase: 3,
-    ready: false,
+    ready: true,
   },
   {
     slug: "compress",
@@ -78,7 +78,7 @@ export const TOOLS: readonly Tool[] = [
     steps: ["Aim for 500 KB, 1 MB or 2 MB", "Or set DPI and quality yourself", "Compare before and after side by side", "Set all pages to A4 or Letter"],
     keywords: ["kompres", "kecilkan", "ukuran", "size", "reduce", "smaller", "cpns", "beasiswa", "dpi"],
     phase: 3,
-    ready: false,
+    ready: true,
   },
   {
     slug: "organize",

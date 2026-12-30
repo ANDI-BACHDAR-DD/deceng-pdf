@@ -1,53 +1,23 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Check, Download, FolderOpen, LoaderCircle, LockKeyhole } from "lucide-react";
+import { Check, Download, LoaderCircle } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Vignette } from "@/components/hub/vignettes";
-import { FilePicker } from "@/components/tray/file-picker";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/input";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { plural } from "@/lib/format";
 import { release } from "@/lib/image/canvas";
 import { withDpi } from "@/lib/image/metadata";
 import { formatPageRange, parsePageRange } from "@/lib/page-range";
-import { drawPage, openPdf, pageToImage } from "@/lib/pdf/document";
+import { drawPage, pageToImage } from "@/lib/pdf/document";
 import { baseName, save } from "@/lib/save";
 import { cn } from "@/lib/utils";
 import { useAccount } from "@/stores/account";
 import { useTray, type TrayFile } from "@/stores/tray";
 import { ExportPanel, type ExportState } from "../export-panel";
-import { EmptyTable, ToolLayout } from "../tool-layout";
+import { PdfChooser, PdfHeading, PdfSelect, PdfState, useDocument } from "../pdf/open-pdf";
+import { ToolLayout } from "../tool-layout";
 
 type Format = "png" | "jpg";
-type Opened = { status: "opening" } | { status: "ready"; pdf: PDFDocumentProxy } | { status: "locked"; wrong: boolean } | { status: "damaged" };
-
-function useDocument(file: File | undefined, password: string | undefined): Opened {
-  const [opened, setOpened] = useState<Opened>({ status: "opening" });
-  useEffect(() => {
-    if (!file) return;
-    let current = true;
-    let pdf: PDFDocumentProxy | null = null;
-    setOpened({ status: "opening" });
-    void openPdf(file, password).then((result) => {
-      if (result.ok) {
-        pdf = result.pdf;
-        if (current) setOpened({ status: "ready", pdf });
-        else void pdf.loadingTask.destroy();
-      } else if (current) {
-        setOpened(result.reason === "damaged" ? { status: "damaged" } : { status: "locked", wrong: result.reason === "wrong-password" });
-      }
-    }, () => current && setOpened({ status: "damaged" }));
-    return () => {
-      current = false;
-      void pdf?.loadingTask.destroy();
-    };
-  }, [file, password]);
-  return opened;
-}
-
 /** Drawn when it comes into view, so that a book of 300 pages opens as fast as a letter. */
 function PageThumb({ pdf, number, selected, onToggle, onSave, busy }: { pdf: PDFDocumentProxy; number: number; selected: boolean; onToggle: () => void; onSave: () => void; busy: boolean }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -95,25 +65,6 @@ function PageThumb({ pdf, number, selected, onToggle, onSave, busy }: { pdf: PDF
       </button>
       <button type="button" disabled={busy} onClick={onSave} aria-label={`Save page ${number} alone`} title="Save this page" className="absolute right-1 bottom-9 grid size-9 place-items-center rounded-full bg-[#12141d] text-white shadow-float transition-opacity disabled:opacity-30 hoverable:opacity-0 hoverable:group-focus-within:opacity-100 hoverable:group-hover:opacity-100"><Download className="size-4" /></button>
     </li>
-  );
-}
-
-function Unlock({ wrong, onPassword }: { wrong: boolean; onPassword: (password: string) => void }) {
-  return (
-    <form
-      className="mx-auto mt-16 max-w-[340px] rounded-[22px] border bg-raised p-6"
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        onPassword(String(new FormData(event.currentTarget).get("password") ?? ""));
-      }}
-    >
-      <LockKeyhole className="size-6 text-indigo-ink" strokeWidth={1.75} aria-hidden="true" />
-      <p className="mt-3 text-lg font-semibold tracking-[-0.02em]">This PDF is locked</p>
-      <p className="mt-1 mb-4 text-sm text-muted">The password stays on this device, like the file.</p>
-      <Field label="Password" name="password" type="password" autoComplete="off" required />
-      {wrong ? <p role="alert" className="mt-2 text-sm font-medium text-coral-ink">That password doesn&apos;t open it.</p> : null}
-      <Button type="submit" variant="primary" className="mt-4 w-full">Open</Button>
-    </form>
   );
 }
 
@@ -183,14 +134,7 @@ function Converter({ entry, others, onPick }: { entry: TrayFile; others: readonl
       dragging={dragging}
       settings={
         <>
-          {others.length > 1 ? (
-            <div>
-              <label htmlFor={`${id}-file`} className="mb-2 block text-[13px] font-medium text-muted">PDF</label>
-              <select id={`${id}-file`} value={entry.id} onChange={(event) => onPick(event.target.value)} className="h-12 w-full truncate rounded-[14px] border border-line-strong bg-canvas px-3 text-base sm:text-[15px]">
-                {others.map((other) => <option key={other.id} value={other.id}>{other.file.name}</option>)}
-              </select>
-            </div>
-          ) : null}
+          <PdfSelect entry={entry} others={others} onPick={onPick} />
           <div>
             <label htmlFor={`${id}-range`} className="mb-2 block text-[13px] font-medium text-muted">Pages</label>
             <input id={`${id}-range`} value={range} onChange={(event) => setRange(event.target.value)} placeholder={total > 0 ? `All ${total}, or a range such as 1-3, 5` : "All"} disabled={!pdf} aria-invalid={!parsed.ok} aria-describedby={`${id}-hint`} autoComplete="off" className="h-12 w-full rounded-[14px] border border-line-strong bg-canvas px-3.5 font-mono text-base outline-offset-0 placeholder:font-sans placeholder:text-faint focus:border-indigo sm:text-[14px]" />
@@ -202,13 +146,8 @@ function Converter({ entry, others, onPick }: { entry: TrayFile; others: readonl
       }
       action={<ExportPanel action={chosen.size > 1 ? `Save ${chosen.size} images as ZIP` : "Save image"} state={state} disabled={!pdf || !parsed.ok} onRun={() => parsed.ok && void run(parsed.pages)} onCancel={() => { cancelled.current = true; }} />}
     >
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm font-semibold" title={entry.file.name}>{entry.file.name}</p>
-        <FilePicker kinds={["pdf"]}>{(open) => <Button size="sm" onClick={open}><FolderOpen /> Open another</Button>}</FilePicker>
-      </div>
-      {opened.status === "opening" ? <p role="status" className="mt-24 text-center text-sm text-muted">Opening the PDF…</p> : null}
-      {opened.status === "damaged" ? <p role="alert" className="mx-auto mt-24 max-w-[38ch] text-center text-sm text-muted">This PDF is damaged and can&apos;t be opened. Try to get a new copy of it.</p> : null}
-      {opened.status === "locked" ? <Unlock wrong={opened.wrong} onPassword={setPassword} /> : null}
+      <PdfHeading entry={entry} />
+      <PdfState opened={opened} onPassword={setPassword} />
       {pdf ? (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-x-5 gap-y-5 pt-2 md:grid-cols-[repeat(auto-fill,minmax(146px,1fr))]">
           {Array.from({ length: total }, (_, index) => <PageThumb key={index} pdf={pdf} number={index + 1} selected={chosen.has(index + 1)} onToggle={() => toggle(index + 1)} onSave={() => void run([index + 1])} busy={state.status === "working"} />)}
@@ -219,29 +158,5 @@ function Converter({ entry, others, onPick }: { entry: TrayFile; others: readonl
 }
 
 export default function PdfImagesTool() {
-  const files = useTray((state) => state.files);
-  const dragging = useTray((state) => state.dragging);
-  const pdfs = useMemo(() => files.filter((entry) => entry.kind === "pdf"), [files]);
-  const [picked, setPicked] = useState<string | null>(null);
-  const known = useRef(new Set<string>());
-
-  // A PDF that was just added is the one somebody wants to see.
-  useEffect(() => {
-    const fresh = pdfs.filter((entry) => !known.current.has(entry.id));
-    fresh.forEach((entry) => known.current.add(entry.id));
-    const last = fresh.at(-1);
-    if (last) setPicked(last.id);
-  }, [pdfs]);
-
-  const entry = pdfs.find((candidate) => candidate.id === picked) ?? pdfs[0];
-  if (entry) return <Converter key={entry.id} entry={entry} others={pdfs} onPick={setPicked} />;
-  return (
-    <div className="mt-7 md:mt-9">
-      <div className={cn("mat rounded-[28px] border p-6 transition-colors", dragging && "border-coral")}>
-        <EmptyTable picture={<motion.div initial="rest" animate={dragging ? "active" : "rest"} className="size-full"><Vignette slug="pdf-to-images" /></motion.div>} title={dragging ? "Let go to open the PDF" : "Open a PDF"}>
-          <FilePicker kinds={["pdf"]}>{(open) => <Button variant="primary" size="lg" onClick={open}><FolderOpen strokeWidth={2} /> Choose PDF</Button>}</FilePicker>
-        </EmptyTable>
-      </div>
-    </div>
-  );
+  return <PdfChooser slug="pdf-to-images">{(entry, others, pick) => <Converter key={entry.id} entry={entry} others={others} onPick={pick} />}</PdfChooser>;
 }

@@ -38,6 +38,15 @@ export async function openPdf(file: Blob, password?: string): Promise<OpenPdf> {
   }
 }
 
+/** Whether there is any text to select. A scan has none, whatever it shows. */
+export async function hasText(pdf: PDFDocumentProxy): Promise<boolean> {
+  for (let number = 1; number <= Math.min(5, pdf.numPages); number += 1) {
+    const { items } = await (await pdf.getPage(number)).getTextContent();
+    if (items.some((item) => "str" in item && item.str.trim() !== "")) return true;
+  }
+  return false;
+}
+
 /** iPhones refuse a larger canvas. */
 export const MAX_PIXELS = 16_700_000;
 

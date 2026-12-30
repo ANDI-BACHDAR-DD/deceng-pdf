@@ -10,6 +10,8 @@ const loading = () => <div className="mat mt-7 min-h-[380px] rounded-[28px] bord
 const ENGINES: Partial<Record<ToolSlug, ComponentType>> = {
   scan: dynamic(() => import("./scan/scan-tool"), { ssr: false, loading }),
   "images-to-pdf": dynamic(() => import("./images/images-tool"), { ssr: false, loading }),
+  "spreadsheet-to-pdf": dynamic(() => import("./sheet/sheet-tool"), { ssr: false, loading }),
+  compress: dynamic(() => import("./compress/compress-tool"), { ssr: false, loading }),
   "pdf-to-images": dynamic(() => import("./pdf-images/pdf-images-tool"), { ssr: false, loading }),
 };
 

@@ -27,6 +27,11 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: import.meta.dirname,
+  webpack(settings: { resolve: { alias: Record<string, string | false> } }) {
+    // Parts of jsPDF that turn web pages into PDFs. Tables don't need them.
+    Object.assign(settings.resolve.alias, { html2canvas: false, dompurify: false, canvg: false });
+    return settings;
+  },
   async headers() {
     return [
       {

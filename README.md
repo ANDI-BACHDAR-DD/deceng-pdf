@@ -2,7 +2,7 @@
 
 A private document studio that runs in the browser: scan paper with a phone, turn spreadsheets and photos into PDFs, shrink a PDF under an upload limit, reorder pages, sign, and watermark. **No file is ever uploaded.**
 
-> **Status: phase 2 of 4.** Scan to PDF, Images to PDF and PDF to images are done. The other tools arrive in phases 3 and 4, and each tool page says when.
+> **Status: phase 3 of 4.** Scan to PDF, Images to PDF, PDF to images, Compress & resize and Spreadsheet to PDF are done. The other tools arrive in phase 4, and their pages say so.
 
 ## How the privacy promise is kept
 
@@ -29,10 +29,28 @@ The promise does not rest on good intentions:
 
 - Drop or choose PDF, JPG, PNG, WebP, XLSX, XLS and CSV files. They are recognized by content, so a photo named `ijazah.pdf` is treated as a photo.
 - A tray that keeps the files while you move between tools, until the tab closes.
+- **Compress & resize.** Aim for a file size or a quality, see the result at once, and drag a divider across the page to compare. Set all pages to A4 or Letter.
+- **Spreadsheet to PDF.** Excel and CSV with a choice of sheet, three table styles, title, page numbers, and a preview of the real pages.
 - Search with `Ctrl K` in English or Indonesian (`kompres`, `tanda tangan`).
 - Dark and light themes, a layout for one-handed use on a phone.
 - Installable, and every page opens without a connection.
 - Guest mode by default. Sign-in with email, and with Google where the Supabase project has it switched on. A guest never contacts the account server, except to load the sign-in form.
+
+## How a PDF gets smaller
+
+Many compressors turn every page into a picture, and the text is gone. This one tries the gentle ways first and stops as soon as the size is reached:
+
+1. Drop objects that nothing points to, and pack the structure. Nothing visible changes.
+2. Draw the pictures inside the pages again, each at the resolution it really has on the page, found by reading the page instructions. Text and drawings stay as they are. For a file size, a search over ten steps finds the best quality that fits.
+3. Only if that is not enough, and only if allowed: turn the pages into pictures. The result says so.
+
+Limits are counted as 1 KB = 1,000 bytes, so a file passes portals that count that way and those that count 1,024. PDFs that are encrypted can only take step 3. A digital signature does not survive, and the app says that too.
+
+## How a table is set
+
+Hidden sheets, rows and columns are left out. The row with the names of the columns is guessed and repeated on every page. The print shrinks from 9 to 8 points, then long text wraps, then the print shrinks to 5.5 points, and only then do columns move to further pages. Numbers and short dates can be written as `1,234.50` and `12/31/26`, or as `1.234,50` and `31/12/2026`. Paper sizes include F4 (215 by 330 mm), the everyday size in Indonesia.
+
+SheetJS comes from the npm mirror [`@e965/xlsx`](https://www.npmjs.com/package/@e965/xlsx) (0.20.3), because the `xlsx` package on npm stopped at 0.18.5, which has known security holes.
 
 ## How a scan is made
 
@@ -77,7 +95,7 @@ npm run build && npm start   # the service worker exists only in this build
 
 ## Stack
 
-Next.js 15 (App Router, all pages static), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Framer Motion, Zustand, Supabase, Vitest with PGlite.
+Next.js 15 (App Router, all pages static), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Framer Motion, dnd kit, Zustand, pdf-lib, pdf.js, jsPDF with AutoTable, SheetJS, Papa Parse, JSZip, Supabase, Vitest with PGlite.
 
 ## Author
 

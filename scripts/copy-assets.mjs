@@ -10,6 +10,12 @@ const target = new URL(`${version}/`, root);
 rmSync(root, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 cpSync(new URL("legacy/build/pdf.worker.min.mjs", source), new URL("pdf.worker.min.mjs", target));
+// The typeface of tables. PDF's own fonts lack letters such as ş, ł or Σ, and signs such as ≤.
+const fonts = new URL("../public/fonts/", import.meta.url);
+mkdirSync(fonts, { recursive: true });
+for (const [style, name] of [["400Regular/Inter_400Regular", "inter-regular"], ["600SemiBold/Inter_600SemiBold", "inter-bold"]]) {
+  cpSync(new URL(`../node_modules/@expo-google-fonts/inter/${style}.ttf`, import.meta.url), new URL(`${name}.ttf`, fonts));
+}
 for (const folder of ["cmaps", "standard_fonts", "iccs", "wasm"]) {
   // QuickJS runs scripts inside PDFs. This app never does that.
   cpSync(new URL(folder, source), new URL(folder, target), { recursive: true, filter: (path) => !/quickjs/i.test(path) });

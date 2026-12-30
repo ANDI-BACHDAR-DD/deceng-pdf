@@ -9,7 +9,7 @@ import { SPRING } from "@/lib/utils";
 
 export type ExportState =
   | { status: "idle" }
-  | { status: "working"; done: number; total: number }
+  | { status: "working"; done: number; total: number; label?: string }
   | { status: "done"; blob: Blob; name: string; detail: string }
   | { status: "failed"; message: string };
 
@@ -42,7 +42,7 @@ export function ExportPanel({ action, state, onRun, onCancel, disabled }: { acti
           <>
             <motion.span aria-hidden="true" className="absolute inset-0 origin-left bg-black/15" initial={{ scaleX: 0 }} animate={{ scaleX: state.total > 0 ? state.done / state.total : 0 }} transition={SPRING} />
             <LoaderCircle className="relative animate-spin" />
-            <span className="relative">Page {Math.min(state.done + 1, state.total)} of {state.total}</span>
+            <span className="relative">{state.label ?? `Page ${Math.min(state.done + 1, state.total)} of ${state.total}`}</span>
           </>
         ) : (
           action
