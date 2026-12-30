@@ -1,10 +1,5 @@
 -- Every row belongs to one person, and only that person can see or change it. Guests have no access at all.
 
-alter table deceng.profiles enable row level security;
-alter table deceng.saved_signatures enable row level security;
-alter table deceng.watermark_presets enable row level security;
-alter table deceng.processing_logs enable row level security;
-
 create policy own_select on deceng.profiles for select to authenticated using (id = (select auth.uid()));
 -- The address has to be the one in the token, so nobody can file a profile under the address of somebody else.
 create policy own_insert on deceng.profiles for insert to authenticated

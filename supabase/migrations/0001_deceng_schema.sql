@@ -45,3 +45,9 @@ create table deceng.processing_logs (
   created_at timestamptz not null default now()
 );
 create index processing_logs_user_idx on deceng.processing_logs (user_id, created_at desc);
+
+-- Locked from the first moment. The policies that open the tables to their owners follow in the next migration.
+alter table deceng.profiles enable row level security;
+alter table deceng.saved_signatures enable row level security;
+alter table deceng.watermark_presets enable row level security;
+alter table deceng.processing_logs enable row level security;
