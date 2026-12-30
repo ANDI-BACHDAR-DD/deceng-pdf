@@ -71,6 +71,14 @@ self.addEventListener("fetch", (event) => {
     }
     return;
   }
-  // Files with a hash in their name never change.
-  event.respondWith(caches.match(request, { ignoreVary: true }).then((stored) => stored ?? fetch(request)));
+  // These files have a hash or a version in their address, so a stored copy is never out of date.
+  event.respondWith(
+    (async () => {
+      const stored = await caches.match(request, { ignoreVary: true });
+      if (stored) return stored;
+      const response = await fetch(request);
+      if (response.ok && url.pathname.startsWith("/pdfjs/")) await (await caches.open(CACHE)).put(request, response.clone());
+      return response;
+    })(),
+  );
 });

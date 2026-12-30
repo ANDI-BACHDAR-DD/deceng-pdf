@@ -42,7 +42,7 @@ export const TOOLS: readonly Tool[] = [
     steps: ["Capture one page or a whole stack", "Drag four corners to straighten", "Pick B&W crisp, magic color or grayscale", "Save as A4, Letter or fit to scan"],
     keywords: ["camera", "camscanner", "ktp", "kamera", "pindai", "foto", "dokumen", "deskew"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "images-to-pdf",
@@ -54,7 +54,7 @@ export const TOOLS: readonly Tool[] = [
     steps: ["Add as many images as you like", "Drag to reorder, rotate by 90°", "Choose A4, Letter or fit to image", "Set no, small or wide margins"],
     keywords: ["jpg", "png", "webp", "photo", "gambar", "foto", "gabung"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "spreadsheet-to-pdf",
@@ -102,7 +102,7 @@ export const TOOLS: readonly Tool[] = [
     steps: ["Choose all pages or a range", "Pick PNG or JPG", "Render at 150 or 300 DPI", "Save single pages or one ZIP"],
     keywords: ["png", "jpg", "extract", "ekstrak", "gambar", "zip", "dpi"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "sign-watermark",
@@ -167,9 +167,9 @@ export function matchScore(name: string, query: string, keywords: readonly strin
   return score;
 }
 
-/** Tools that can take every kind of file in the tray come first, then those that can take some of them. */
+/** Finished tools come first, then those that can take most kinds of file in the tray. */
 export function toolsFor(kinds: readonly FileKind[]): Tool[] {
   const present = [...new Set(kinds)];
   const score = (tool: Tool) => present.filter((kind) => tool.accepts.includes(kind)).length;
-  return TOOLS.filter((tool) => score(tool) > 0).sort((a, b) => score(b) - score(a));
+  return TOOLS.filter((tool) => score(tool) > 0).sort((a, b) => Number(b.ready) - Number(a.ready) || score(b) - score(a));
 }

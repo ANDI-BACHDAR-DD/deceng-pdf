@@ -25,10 +25,6 @@ export function ToolWorkspace({ slug }: { slug: ToolSlug }) {
   const takes = tool.accepts.map((kind) => TAKES[kind]).join(", ");
 
   return (
-    <div className="mx-auto max-w-[1280px]">
-      <h1 className="pt-3 text-[32px] leading-[1.05] font-bold tracking-[-0.04em] md:pt-5 md:text-[46px]">{tool.name}</h1>
-      <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted md:text-base">{tool.description}</p>
-
       <div className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:mt-9">
         <section aria-label="Files" className={cn("mat flex min-h-[340px] flex-col rounded-[28px] border transition-colors lg:min-h-[480px]", dragging && "border-coral")}>
           {files.length === 0 ? (
@@ -59,11 +55,10 @@ export function ToolWorkspace({ slug }: { slug: ToolSlug }) {
           <div className="mt-auto pt-6">
             <div className="flex gap-3.5 rounded-2xl bg-raised-2 p-4">
               <Hourglass className="mt-0.5 size-[18px] shrink-0 text-indigo-ink" strokeWidth={1.75} aria-hidden="true" />
-              <p className="text-sm leading-relaxed"><span className="font-semibold">This tool is not finished yet.</span> <span className="text-muted">It arrives in phase {tool.phase}. You can already open files and see how they are kept.</span></p>
+              <p className="text-sm leading-relaxed"><span className="font-semibold">This tool is not finished yet.</span> <span className="text-muted">It arrives in phase {tool.phase}. Files you add wait in your tray.</span></p>
             </div>
           </div>
         </aside>
       </div>
-    </div>
   );
 }

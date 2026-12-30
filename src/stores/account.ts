@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { Profile, Totals } from "@/lib/database.types";
+import type { Profile, ToolName, Totals } from "@/lib/database.types";
 import { cloud, cloudConfigured, SESSION_KEY } from "@/lib/supabase";
 
 export type AccountStatus = "guest" | "loading" | "signed-in";
@@ -17,6 +17,8 @@ interface AccountState {
   refresh: () => Promise<void>;
   rename: (fullName: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Counts for the account page. Four numbers and the name of the tool leave the device, and only for somebody who is signed in. */
+  log: (tool: ToolName, files: number, originalBytes: number, outputBytes: number) => Promise<void>;
 }
 
 const GUEST = { status: "guest", email: null, profile: null, totals: null, syncError: false } as const;
@@ -70,5 +72,17 @@ export const useAccount = create<AccountState>((set, get) => ({
     // Local scope signs out this device, and works without a connection.
     await db.auth.signOut({ scope: "local" });
     set({ ...GUEST });
+  },
+  async log(tool, files, originalBytes, outputBytes) {
+    if (get().status !== "signed-in") return;
+    try {
+      const db = await cloud();
+      const { error } = await db.from("deceng_logs").insert({ tool_name: tool, file_count: files, original_bytes: originalBytes, output_bytes: outputBytes });
+      if (error) return;
+      const { data } = await db.from("deceng_totals").select("*").maybeSingle();
+      if (data) set({ totals: data });
+    } catch {
+      // Without a connection the counts miss one entry. That is no reason to disturb the work.
+    }
   },
 }));

@@ -19,6 +19,8 @@ interface TrayState {
   add: (files: Iterable<File>) => Promise<TrayFile[]>;
   remove: (id: string) => void;
   clear: () => void;
+  /** Puts the files with these ids in this order. The others keep their places. */
+  reorder: (ids: readonly string[]) => void;
   setDragging: (dragging: boolean) => void;
   setSheetOpen: (open: boolean) => void;
   dismiss: () => void;
@@ -48,6 +50,12 @@ export const useTray = create<TrayState>((set) => ({
   },
   remove: (id) => set((state) => ({ files: state.files.filter((entry) => entry.id !== id) })),
   clear: () => set({ files: [], notice: null }),
+  reorder: (ids) =>
+    set((state) => {
+      const moved = ids.flatMap((id) => state.files.find((entry) => entry.id === id) ?? []);
+      let next = 0;
+      return { files: state.files.map((entry) => (ids.includes(entry.id) ? moved[next++]! : entry)) };
+    }),
   setDragging: (dragging) => set({ dragging }),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
   dismiss: () => set({ notice: null }),

@@ -2,7 +2,7 @@
 
 A private document studio that runs in the browser: scan paper with a phone, turn spreadsheets and photos into PDFs, shrink a PDF under an upload limit, reorder pages, sign, and watermark. **No file is ever uploaded.**
 
-> **Status: phase 1 of 4.** The studio, the file tray, offline use, the database and sign-in are done. The tools themselves arrive in phases 2 to 4, and each tool page says when.
+> **Status: phase 2 of 4.** Scan to PDF, Images to PDF and PDF to images are done. The other tools arrive in phases 3 and 4, and each tool page says when.
 
 ## How the privacy promise is kept
 
@@ -23,12 +23,28 @@ The promise does not rest on good intentions:
 
 ## What works today
 
+- **Scan to PDF.** Live camera with an outline of the paper it sees, page after page, or photos you already have. Four corner handles with a loupe, and four filters. Black and white pages are stored with one bit per pixel: a page of text takes about 60 to 100 KB.
+- **Images to PDF.** The grid shows the pages as they will be. JPG and PNG go into the PDF without being compressed again, and without the place, time and device that a camera writes into a photo.
+- **PDF to images.** Pages or ranges such as `1-3, 5, 8-10`, as PNG or JPG at 150 or 300 DPI, one by one or as a ZIP. Opens PDFs with a password.
+
 - Drop or choose PDF, JPG, PNG, WebP, XLSX, XLS and CSV files. They are recognized by content, so a photo named `ijazah.pdf` is treated as a photo.
 - A tray that keeps the files while you move between tools, until the tab closes.
 - Search with `Ctrl K` in English or Indonesian (`kompres`, `tanda tangan`).
 - Dark and light themes, a layout for one-handed use on a phone.
 - Installable, and every page opens without a connection.
 - Guest mode by default. Sign-in with email, and with Google where the Supabase project has it switched on. A guest never contacts the account server, except to load the sign-in form.
+
+## How a scan is made
+
+| Step | Where | Method |
+|---|---|---|
+| Find the page | [`detect.ts`](src/lib/scan/detect.ts) | Otsu threshold, largest bright region, its outermost points along the diagonals |
+| Straighten it | [`geometry.ts`](src/lib/scan/geometry.ts), [`pixels.ts`](src/lib/scan/pixels.ts) | Homography from four point pairs, inverse mapping with bilinear interpolation |
+| Get the proportions right | [`geometry.ts`](src/lib/scan/geometry.ts) | Focal length and aspect ratio from the vanishing points (Zhang and He, 2007) |
+| Remove shadows | [`pixels.ts`](src/lib/scan/pixels.ts) | Paper brightness from local 90th percentiles. Every pixel is divided by it |
+| Black and white | [`pixels.ts`](src/lib/scan/pixels.ts) | Adaptive threshold on running sums (Bradley and Roth, 2007). For writing only: portraits lose their shades |
+
+All of it runs in a Web Worker. Page detection needs a light page on a darker surface. Where it finds none, the corners are set by hand.
 
 ## Run it
 

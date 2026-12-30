@@ -33,6 +33,7 @@ export function ToolBento() {
             <MotionLink href={`/tools/${slug}`} initial="rest" animate="rest" whileHover="active" whileFocus="active" whileTap="active" className={cn("flex h-full flex-col overflow-hidden rounded-[24px]", lead ? "bg-coral text-on-coral" : "border bg-raised hover:border-line-strong")}>
               <div className={cn("min-h-0 flex-1 overflow-hidden", !lead && "bg-well")}><Vignette slug={slug} /></div>
               <div className={cn("relative px-4 pt-3 pb-4 md:px-5 md:pb-5", !lead && "bg-raised", lead && "md:px-7 md:pb-7")}>
+                {tool.ready ? null : <span className="absolute top-3 right-4 text-xs text-faint md:right-5">Soon</span>}
                 <p className={cn("font-semibold tracking-[-0.02em]", lead ? "text-[24px] md:text-[34px] md:leading-tight md:tracking-[-0.035em]" : "text-[15px] leading-snug md:text-[17px]")}>{tool.name}</p>
                 <p className={cn("mt-1 text-[13px] leading-snug", lead ? "text-[14px] md:text-base" : area === "" ? "hidden text-muted md:block" : "text-muted")}>{tool.summary}</p>
               </div>

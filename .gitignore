@@ -7,5 +7,6 @@ out
 next-env.d.ts
 .vercel
 .DS_Store
-# Written by `npm run build`
+# Written by the build
 public/sw.js
+public/pdfjs/
