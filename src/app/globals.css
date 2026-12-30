@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant hoverable (@media (hover: hover) and (pointer: fine));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #090a0f;
+  --raised: #12141d;
+  --raised-2: #1b1e2a;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --ink: #f2f3f7;
+  --muted: #a3a8bb;
+  --faint: #7f859c;
+  --well: #12141d;
+  --mat: #10121b;
+  --mat-line: rgb(129 140 248 / 0.085);
+  --mat-mark: rgb(165 180 252 / 0.34);
+  --coral-ink: #fb7185;
+  --indigo-ink: #a5b4fc;
+  --emerald-ink: #34d399;
+  --paper: #fafafc;
+  --paper-shadow: 0 1px 1px rgb(0 0 0 / 0.5), 0 10px 18px -8px rgb(0 0 0 / 0.65), 0 28px 48px -20px rgb(0 0 0 / 0.8);
+  --float-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 64px -16px rgb(0 0 0 / 0.8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f3f4f8;
+  --raised: #ffffff;
+  --raised-2: #e9ebf2;
+  --line: rgb(15 18 35 / 0.1);
+  --line-strong: rgb(15 18 35 / 0.2);
+  --ink: #12141d;
+  --muted: #51566b;
+  --faint: #666c82;
+  --well: #e9ecf6;
+  --mat: #e6e9f5;
+  --mat-line: rgb(79 70 229 / 0.09);
+  --mat-mark: rgb(79 70 229 / 0.42);
+  --coral-ink: #be123c;
+  --indigo-ink: #4338ca;
+  --emerald-ink: #047857;
+  --paper: #ffffff;
+  --paper-shadow: 0 1px 2px rgb(30 34 70 / 0.16), 0 10px 20px -10px rgb(30 34 70 / 0.3), 0 26px 44px -24px rgb(30 34 70 / 0.38);
+  --float-shadow: 0 0 0 1px rgb(15 18 35 / 0.08), 0 24px 56px -18px rgb(30 34 70 / 0.35);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-paper: var(--paper);
+  --color-coral: #f43f5e;
+  --color-coral-ink: var(--coral-ink);
+  --color-indigo: #6366f1;
+  --color-indigo-ink: var(--indigo-ink);
+  --color-emerald: #10b981;
+  --color-emerald-ink: var(--emerald-ink);
+  /* Text that sits on coral or on paper, the same in both themes. */
+  --color-on-coral: #22030a;
+  --color-pencil: #1c1f2b;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --shadow-paper: var(--paper-shadow);
+  --shadow-float: var(--float-shadow);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--canvas);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(99 102 241 / 0.4);
+  }
+}
+
+/* The cutting mat that documents lie on. */
+@utility mat {
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px),
+    linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100px 100px,
+    100px 100px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
