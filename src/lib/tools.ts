@@ -22,13 +22,8 @@ export interface Tool {
   description: string;
   group: ToolGroup;
   accepts: readonly FileKind[];
-  /** What the finished tool offers, in the order of the work. */
-  steps: readonly string[];
   /** Words people type to find it, Indonesian ones included. */
   keywords: readonly string[];
-  /** The build phase that delivers the engine, and whether it is here. */
-  phase: 2 | 3 | 4;
-  ready: boolean;
 }
 
 export const TOOLS: readonly Tool[] = [
@@ -39,10 +34,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Use the camera of your phone or laptop, drag the four corners onto the paper, and clean up shadows.",
     group: "Create",
     accepts: ["image"],
-    steps: ["Capture one page or a whole stack", "Drag four corners to straighten", "Pick B&W crisp, magic color or grayscale", "Save as A4, Letter or fit to scan"],
     keywords: ["camera", "camscanner", "ktp", "kamera", "pindai", "foto", "dokumen", "deskew"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "images-to-pdf",
@@ -51,10 +43,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Put photos in order, turn the ones that lie sideways, and choose page size and margins.",
     group: "Create",
     accepts: ["image"],
-    steps: ["Add as many images as you like", "Drag to reorder, rotate by 90°", "Choose A4, Letter or fit to image", "Set no, small or wide margins"],
     keywords: ["jpg", "png", "webp", "photo", "gambar", "foto", "gabung"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "spreadsheet-to-pdf",
@@ -63,10 +52,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Pick a sheet, choose the paper and a table style, and get numbered pages with a title.",
     group: "Create",
     accepts: ["sheet"],
-    steps: ["Pick a sheet from the workbook", "Choose A4, F4, Legal or A3, landscape or portrait", "Choose a table style and a title", "Pages are numbered for you"],
     keywords: ["excel", "xlsx", "xls", "csv", "table", "tabel", "konversi"],
-    phase: 3,
-    ready: true,
   },
   {
     slug: "compress",
@@ -75,10 +61,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Aim for a file size, compare the page before and after, and set every page to the same paper.",
     group: "Edit",
     accepts: ["pdf"],
-    steps: ["Aim for 500 KB, 1 MB or 2 MB", "Or set DPI and quality yourself", "Compare before and after side by side", "Set all pages to A4 or Letter"],
     keywords: ["kompres", "kecilkan", "ukuran", "size", "reduce", "smaller", "cpns", "beasiswa", "dpi"],
-    phase: 3,
-    ready: true,
   },
   {
     slug: "organize",
@@ -87,10 +70,7 @@ export const TOOLS: readonly Tool[] = [
     description: "See every page, drag it where it belongs, rotate, duplicate, delete, or pull a range into a new file.",
     group: "Edit",
     accepts: ["pdf"],
-    steps: ["Open one PDF or several", "Drag pages into order", "Rotate, duplicate or delete", "Extract a range such as 1-3, 5, 9-12"],
     keywords: ["gabung", "pisah", "merge", "split", "halaman", "urutkan", "rotate", "putar", "hapus"],
-    phase: 4,
-    ready: false,
   },
   {
     slug: "pdf-to-images",
@@ -99,10 +79,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Render all pages or a range at 150 or 300 DPI, then save them one by one or as a ZIP.",
     group: "Edit",
     accepts: ["pdf"],
-    steps: ["Choose all pages or a range", "Pick PNG or JPG", "Render at 150 or 300 DPI", "Save single pages or one ZIP"],
     keywords: ["png", "jpg", "extract", "ekstrak", "gambar", "zip", "dpi"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "sign-watermark",
@@ -111,10 +88,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Draw a signature or load a transparent PNG, place it on any page, and stamp a diagonal watermark on ID copies.",
     group: "Protect",
     accepts: ["pdf"],
-    steps: ["Draw with a finger or mouse", "Drag and size it on the page", "Stamp a diagonal text, once or tiled", "Keep signatures in your account, if you want"],
     keywords: ["tanda tangan", "ttd", "signature", "watermark", "cap", "stempel", "ktp"],
-    phase: 4,
-    ready: false,
   },
   {
     slug: "inspect",
@@ -123,10 +97,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Read the hidden author, software and dates of a PDF, and strip them before you share it.",
     group: "Protect",
     accepts: ["pdf"],
-    steps: ["Read the hidden fields", "Remove them all at once", "Save a clean copy"],
     keywords: ["metadata", "author", "privacy", "privasi", "bersihkan", "exif"],
-    phase: 4,
-    ready: false,
   },
   {
     slug: "protect",
@@ -135,10 +106,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Encrypt a PDF before it goes out by email or WhatsApp, or save an open copy of one whose password you have.",
     group: "Protect",
     accepts: ["pdf"],
-    steps: ["Set a password for opening", "Or enter the one you know", "Save the locked or open copy"],
     keywords: ["password", "encrypt", "kunci", "sandi", "buka", "unlock", "decrypt"],
-    phase: 4,
-    ready: false,
   },
 ];
 
@@ -167,9 +135,9 @@ export function matchScore(name: string, query: string, keywords: readonly strin
   return score;
 }
 
-/** Finished tools come first, then those that can take most kinds of file in the tray. */
+/** The tools for the files in the tray. Those that can take most kinds of them come first. */
 export function toolsFor(kinds: readonly FileKind[]): Tool[] {
   const present = [...new Set(kinds)];
   const score = (tool: Tool) => present.filter((kind) => tool.accepts.includes(kind)).length;
-  return TOOLS.filter((tool) => score(tool) > 0).sort((a, b) => Number(b.ready) - Number(a.ready) || score(b) - score(a));
+  return TOOLS.filter((tool) => score(tool) > 0).sort((a, b) => score(b) - score(a));
 }

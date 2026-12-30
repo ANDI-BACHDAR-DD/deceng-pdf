@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format";
 import { canShare, save, share } from "@/lib/save";
 import { SPRING } from "@/lib/utils";
+import type { ReactNode } from "react";
 
 export type ExportState =
   | { status: "idle" }
@@ -14,7 +15,7 @@ export type ExportState =
   | { status: "failed"; message: string };
 
 /** The button that makes the file, and what came of it. On a phone it stays in reach above the bar at the bottom. */
-export function ExportPanel({ action, state, onRun, onCancel, disabled }: { action: string; state: ExportState; onRun: () => void; onCancel?: () => void; disabled?: boolean }) {
+export function ExportPanel({ action, state, onRun, onCancel, disabled, more }: { action: string; state: ExportState; onRun: () => void; onCancel?: () => void; disabled?: boolean; more?: ReactNode }) {
   const working = state.status === "working";
   const share_ = state.status === "done" && canShare(state.blob, state.name);
   return (
@@ -31,6 +32,7 @@ export function ExportPanel({ action, state, onRun, onCancel, disabled }: { acti
             </div>
             <div className="mt-3 flex gap-2">
               <Button size="sm" className="flex-1" onClick={() => save(state.blob, state.name)}><Download /> Save again</Button>
+              {more}
               {share_ ? <Button size="sm" className="flex-1" onClick={() => void share(state.blob, state.name)}><Share2 /> Share</Button> : null}
             </div>
           </motion.div>
