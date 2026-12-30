@@ -38,6 +38,12 @@ export async function openPdf(file: Blob, password?: string): Promise<OpenPdf> {
   }
 }
 
+/** True for PDFs that need a password, and for those that open without one but forbid changes. */
+export async function isEncrypted(pdf: PDFDocumentProxy): Promise<boolean> {
+  const { info } = await pdf.getMetadata();
+  return Boolean((info as { EncryptFilterName?: string | null }).EncryptFilterName);
+}
+
 /** Whether there is any text to select. A scan has none, whatever it shows. */
 export async function hasText(pdf: PDFDocumentProxy): Promise<boolean> {
   for (let number = 1; number <= Math.min(5, pdf.numPages); number += 1) {

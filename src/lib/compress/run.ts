@@ -83,7 +83,7 @@ async function pageAsJpeg(pdf: PDFDocumentProxy, number: number, level: Level, r
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), width, height };
 }
 
-async function asPictures(pdf: PDFDocumentProxy, plan: Plan, signal: AbortSignal, onStep: (step: Step) => void): Promise<{ bytes: Bytes; level: Level }> {
+export async function asPictures(pdf: PDFDocumentProxy, plan: Plan, signal: AbortSignal, onStep: (step: Step) => void): Promise<{ bytes: Bytes; level: Level }> {
   const total = pdf.numPages;
   const check = () => {
     if (signal.aborted) throw stopped();

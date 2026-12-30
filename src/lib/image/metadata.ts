@@ -119,3 +119,41 @@ export function withDpi(bytes: Bytes, dpi: number): Bytes {
   out.set(bytes.subarray(33), 33 + chunk.length);
   return out;
 }
+
+/** What the camera wrote into a JPEG about itself and the place. Null when there is nothing. */
+export function photoNotes(bytes: Uint8Array): { gps: boolean; camera: string } | null {
+  let list: Segment[];
+  try {
+    list = segments(bytes).list;
+  } catch {
+    return null;
+  }
+  let found: { gps: boolean; camera: string } | null = null;
+  for (const { marker, start, end } of list) {
+    if (marker === 0xfe || marker === 0xed) found ??= { gps: false, camera: "" };
+    if (marker !== 0xe1) continue;
+    found ??= { gps: false, camera: "" };
+    if (String.fromCharCode(...bytes.subarray(start + 4, start + 8)) !== "Exif") continue;
+    const view = new DataView(bytes.buffer, bytes.byteOffset + start + 10, end - start - 10);
+    if (view.byteLength < 8) continue;
+    const little = view.getUint16(0) === 0x4949;
+    const directory = view.getUint32(4, little);
+    if (directory + 2 > view.byteLength) continue;
+    const names: string[] = [];
+    for (let i = 0; i < view.getUint16(directory, little); i += 1) {
+      const entry = directory + 2 + i * 12;
+      if (entry + 12 > view.byteLength) break;
+      const tag = view.getUint16(entry, little);
+      if (tag === 0x8825) found.gps = true;
+      if (tag !== 0x010f && tag !== 0x0110) continue;
+      const length = view.getUint32(entry + 4, little);
+      const at = length <= 4 ? entry + 8 : view.getUint32(entry + 8, little);
+      if (at + length > view.byteLength) continue;
+      names.push(new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + at, length)).replace(/\0.*$/s, "").trim());
+    }
+    // Many models repeat the name of their maker.
+    const [maker = "", model = ""] = names;
+    found.camera = model.startsWith(maker) ? model : `${maker} ${model}`.trim();
+  }
+  return found;
+}
