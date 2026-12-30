@@ -1,10 +1,10 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import { Files, House, LayoutGrid, ScanLine, Search, UserRound } from "lucide-react";
+import { Files, House, Info, LayoutGrid, ScanLine, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { ToolIcon } from "@/components/tool-icon";
 import { Notice } from "@/components/tray/notice";
@@ -52,6 +52,7 @@ function Sidebar({ path }: { path: string }) {
             })}
           </div>
         ))}
+        <Link href="/#about" className={cn(item, look(false), "mt-5")}><Info className="size-[17px]" strokeWidth={1.75} />About the maker</Link>
       </nav>
       <div className="space-y-2 border-t p-3">
         <InstallButton className="w-full" />
@@ -61,7 +62,10 @@ function Sidebar({ path }: { path: string }) {
   );
 }
 
+const never = () => () => undefined;
+
 function Header() {
+  const mac = useSyncExternalStore(never, () => /Mac|iPhone|iPad/.test(navigator.userAgent), () => false);
   const count = useTray((state) => state.files.length);
   const openTray = useTray((state) => state.setSheetOpen);
   const openCommand = useUi((state) => state.setCommandOpen);
@@ -71,7 +75,7 @@ function Header() {
       <button type="button" onClick={() => openCommand(true)} className="hidden h-10 w-[280px] items-center gap-2.5 rounded-xl border bg-raised px-3 text-[13.5px] text-faint transition-colors hover:border-line-strong hover:text-muted lg:flex">
         <Search className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Find a tool
-        <kbd className="ml-auto rounded-md border px-1.5 py-0.5 font-mono text-[11px]">Ctrl K</kbd>
+        <kbd className="ml-auto rounded-md border px-1.5 py-0.5 font-mono text-[11px]">{mac ? "⌘ K" : "Ctrl K"}</kbd>
       </button>
       <div className="ml-auto flex items-center gap-1.5 lg:gap-2">
         {count > 0 ? (

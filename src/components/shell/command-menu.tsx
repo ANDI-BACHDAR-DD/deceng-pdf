@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { House, Search, UserRound } from "lucide-react";
+import { House, Info, Search, UserRound } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -60,6 +60,7 @@ export function CommandMenu() {
               <Command.Group heading="Go to" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-faint">
                 <Command.Item value="Studio" keywords={["home", "beranda"]} onSelect={() => go("/")} className={ITEM}><House strokeWidth={1.75} />Studio</Command.Item>
                 <Command.Item value="Account" keywords={["login", "sign in", "masuk", "akun"]} onSelect={() => go("/account")} className={ITEM}><UserRound strokeWidth={1.75} />Account</Command.Item>
+                <Command.Item value="About the maker" keywords={["tentang", "pembuat", "portfolio", "portofolio", "linkedin", "contact", "kontak"]} onSelect={() => go("/#about")} className={ITEM}><Info strokeWidth={1.75} />About the maker</Command.Item>
               </Command.Group>
             </Command.List>
           </Command>

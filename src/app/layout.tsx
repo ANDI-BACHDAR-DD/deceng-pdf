@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   authors: [{ name: SITE.author.name, url: SITE.author.url }],
+  creator: SITE.author.name,
   manifest: "/manifest.json",
   icons: { icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }], apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
